@@ -1,0 +1,5 @@
+COMPANY SECURE CODING GUIDELINES
+1. Time Complexity: Never use O(n^2) nested loops for checking array intersections. Always use a HashSet which provides O(1) lookup time.
+2. Security: All database queries must be parameterized to prevent SQL injection.
+3. API Keys: Never hardcode API keys. Use environment variables (os.getenv).
+4. Error Handling: Never use bare 'except:' clauses. Always catch specific exceptions like 'ValueError' or 'TypeError'.
