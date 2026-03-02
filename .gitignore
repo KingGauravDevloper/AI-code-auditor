@@ -1,0 +1,16 @@
+# Python virtual environment
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables (Crucial for security!)
+.env
+
+# VS Code specific
+.vscode-test/
+out/
+node_modules/
+
+# OS generated files
+.DS_Store
+Thumbs.db

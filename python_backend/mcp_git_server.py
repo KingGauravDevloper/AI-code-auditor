@@ -34,15 +34,25 @@ def get_git_diff(repo_path: str) -> str:
     except Exception as e:
         return f"Unexpected error: {str(e)}"
 
+# In mcp_git_server.py
 @mcp.tool()
-def read_file(file_path: str) -> str:
+def ReadFile(file_path: str) -> str: # Changed from read_file
     """Reads the exact content of a specific local file for deep analysis."""
     try:
-        # Added utf-8 encoding to prevent Windows character map errors
         with open(file_path, 'r', encoding='utf-8') as f:
             return f.read()
     except Exception as e:
         return f"Error reading file: {str(e)}"
+
+@mcp.tool()
+def OverwriteFile(file_path: str, new_content: str) -> str: # Changed from overwrite_file
+    """Overwrites a local file with new content. Use this to fix bugs."""
+    try:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(new_content)
+        return f"Successfully updated {file_path}"
+    except Exception as e:
+        return f"Error writing to file: {str(e)}"
 
 if __name__ == "__main__":
     mcp.run()

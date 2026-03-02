@@ -1,0 +1,47 @@
+{
+  "name": "ai-code-auditor",
+  "displayName": "AI Code Auditor",
+  "version": "0.1.0",
+  "publisher": "KingGaurav",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ai-code-auditor.runAudit",
+        "title": "Run AI Privacy Audit",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "ai-code-auditor.runAudit",
+          "group": "navigation"
+        }
+      ],
+      "status": [
+      {
+        "command": "ai-code-auditor.runAudit",
+        "alignment": "right",
+        "priority": 100
+      }
+    ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3",
+    "@types/vscode": "^1.109.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,1 +1,1 @@
-"API_KEY = 'sk-live-1234567890abcdef'" 
+"API_KEY = 'AIzaSyD6grjpeWYQJY6VjI36D_bZgZmnU7NP6O4'" 
