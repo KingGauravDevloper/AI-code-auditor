@@ -77,6 +77,7 @@ The auditor operates in a "Privacy-First" waterfall logic:
 3. **RAG Retrieval:** If escalated, the system pulls relevant rules from `company_guidelines.txt` using vector embeddings to provide specific context for the audit.
 4. **Cloud Repair (Gemini 2.5):** Gemini uses the retrieved context to perform a deep audit, reading the full file context and automatically overwriting bugs via MCP tools.
 
+![AI Auditor Architecture](C:\Users\kingg\ai-code-auditor\audit-pipeline-architecture.png.png)
 ---
 
 ## 📜 Customizing Rules

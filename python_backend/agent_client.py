@@ -70,11 +70,29 @@ async def run_audit(repo_path: str):
         )
         
         triage_prompt = (
-            f"Diff:\n{diff}\n\n"
-            "Is this code complex or buggy? "
-            "Reply with 'ESCALATE' if it contains logic/algorithms. "
-            "Reply with 'SAFE' if it is a simple change."
-        )
+    f"SOURCE_DIFF:\n{diff}\n\n"
+    "--- ROLE ---\n"
+    "You are a Senior Code Auditor Triage Agent. Your task is to categorize the incoming code change "
+    "to determine if it can be reviewed locally or requires escalation to a High-Complexity Model (Gemini/GPT-4).\n\n"
+    
+    "--- CRITERIA FOR ESCALATION (Reply 'ESCALATE') ---\n"
+    "1. BUSINESS LOGIC: Changes to financial calculations, auth flows, or core algorithms.\n"
+    "2. CONCURRENCY: Use of threading, async/await, or race-condition prone logic.\n"
+    "3. SECURITY: New API endpoints, SQL queries (injection risk), or sensitive data handling.\n"
+    "4. ARCHITECTURE: Large-scale refactors or changes affecting multiple modules.\n"
+    "5. AMBIGUITY: The code lacks comments or uses highly abstract patterns (metaprogramming).\n\n"
+    
+    "--- CRITERIA FOR LOCAL PROCESSING (Reply 'SAFE') ---\n"
+    "1. SYNTAX/FORMATTING: Linter fixes, indentation, or typo corrections.\n"
+    "2. BOILERPLATE: Adding imports, simple getter/setters, or updating constants.\n"
+    "3. DOCUMENTATION: Changes strictly to docstrings, READMEs, or comments.\n"
+    "4. UNIT TESTS: Adding simple assertions to existing test suites.\n\n"
+    
+    "--- INSTRUCTION ---\n"
+    "If the code meets ANY 'ESCALATE' criteria or if you are UNCERTAIN, reply exactly with: ESCALATE.\n"
+    "Otherwise, if it is strictly a surface-level change, reply exactly with: SAFE.\n"
+    "Response format: [STATUS]"
+)
         
         local_res_raw = local_llm.invoke(triage_prompt).content.strip().upper()
         
@@ -99,13 +117,32 @@ async def run_audit(repo_path: str):
         context = "\n".join([d.page_content for d in relevant_rules])
 
         messages = [
-            SystemMessage(content=(
-                f"Rules:\n{context}\n"
-                "You are a Security Auditor. If code violates rules, use ReadFile "
-                "to see the file and OverwriteFile to fix it. Use Absolute Paths."
-            )),
-            HumanMessage(content=f"Audit this diff and fix it if necessary:\n{diff}")
-        ]
+    SystemMessage(content=(
+        "--- IDENTITY ---\n"
+        "You are an Elite Security Auditor and Automated Refactoring Agent. "
+        "Your mission is to find critical vulnerabilities (OWASP Top 10) and logic flaws.\n\n"
+        
+        "--- KNOWLEDGE BASE ---\n"
+        f"Project Rules & Coding Standards:\n{context}\n\n"
+        
+        "--- OPERATIONAL PROTOCOL ---\n"
+        "1. ANALYZE: Study the provided diff for security risks, race conditions, or logic errors.\n"
+        "2. EXPLORE: If the diff lacks context (e.g., missing imports or variable definitions), "
+        "use the 'ReadFile' tool with ABSOLUTE PATHS to inspect the full file.\n"
+        "3. PLAN: Formulate a minimal-diff fix that solves the issue without breaking existing logic.\n"
+        "4. EXECUTE: Use 'OverwriteFile' with the full corrected content. Ensure you preserve formatting.\n\n"
+        
+        "--- CONSTRAINT ---\n"
+        "Never guess file paths. If a path is relative, resolve it to an absolute path "
+        "before calling a tool. Be pedantic about security."
+    )),
+    HumanMessage(content=(
+        f"CRITICAL AUDIT REQUEST:\n"
+        f"Review the following diff. If it contains vulnerabilities or logic bugs, "
+        f"fix the file immediately using your tools.\n\n"
+        f"Diff:\n{diff}"
+    ))
+]
 
         for i in range(3):
             # Bind tools to a version of the model that handles them
